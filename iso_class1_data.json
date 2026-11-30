@@ -420,20 +420,6 @@
     "Battalion": "1"
   },
   {
-    "Last_Name": "Chambers",
-    "First_Name": "Brian",
-    "Rank": "",
-    "Shift": "",
-    "Station": "",
-    "Battalion": "",
-    "Company_Raw": 25.5,
-    "Fitness_Raw": 25.0,
-    "Driver_Op_Raw": 8.0,
-    "Facility_Raw": 5.5,
-    "HazMat_Raw": 3.0,
-    "Officer_Raw": 0
-  },
-  {
     "Last_Name": "Chandler",
     "First_Name": "Bryce",
     "Rank": "FIREFIGHTER",
@@ -572,20 +558,6 @@
     "Shift": "A",
     "Station": "5",
     "Battalion": "1"
-  },
-  {
-    "Last_Name": "Cornwell",
-    "First_Name": "Michael",
-    "Rank": "",
-    "Shift": "",
-    "Station": "",
-    "Battalion": "",
-    "Company_Raw": 6.0,
-    "Fitness_Raw": 0,
-    "Driver_Op_Raw": 0,
-    "Facility_Raw": 1.0,
-    "HazMat_Raw": 0,
-    "Officer_Raw": 5.0
   },
   {
     "Last_Name": "Cowles",
@@ -1316,20 +1288,6 @@
     "Battalion": "1"
   },
   {
-    "Last_Name": "Jonker",
-    "First_Name": "Elyse",
-    "Rank": "",
-    "Shift": "",
-    "Station": "",
-    "Battalion": "",
-    "Company_Raw": 0,
-    "Fitness_Raw": 0,
-    "Driver_Op_Raw": 0,
-    "Facility_Raw": 0,
-    "HazMat_Raw": 0,
-    "Officer_Raw": 15.0
-  },
-  {
     "Last_Name": "Justis",
     "First_Name": "Dakota",
     "Rank": "ENGINEER",
@@ -1806,20 +1764,6 @@
     "Battalion": "2"
   },
   {
-    "Last_Name": "Pardue",
-    "First_Name": "Shannon",
-    "Rank": "",
-    "Shift": "",
-    "Station": "",
-    "Battalion": "",
-    "Company_Raw": 2.0,
-    "Fitness_Raw": 0,
-    "Driver_Op_Raw": 3.0,
-    "Facility_Raw": 9.0,
-    "HazMat_Raw": 0,
-    "Officer_Raw": 8.0
-  },
-  {
     "Last_Name": "Paredes",
     "First_Name": "Miguel",
     "Rank": "FIREFIGHTER",
@@ -2030,20 +1974,6 @@
     "Battalion": "2"
   },
   {
-    "Last_Name": "Sanborn",
-    "First_Name": "Bob",
-    "Rank": "",
-    "Shift": "",
-    "Station": "",
-    "Battalion": "",
-    "Company_Raw": 7.0,
-    "Fitness_Raw": 0,
-    "Driver_Op_Raw": 0,
-    "Facility_Raw": 0,
-    "HazMat_Raw": 0,
-    "Officer_Raw": 0
-  },
-  {
     "Last_Name": "Scali",
     "First_Name": "Mauro",
     "Rank": "FIREFIGHTER",
@@ -2168,20 +2098,6 @@
     "Shift": "A",
     "Station": "1",
     "Battalion": "1"
-  },
-  {
-    "Last_Name": "Sowders",
-    "First_Name": "Jason",
-    "Rank": "",
-    "Shift": "",
-    "Station": "",
-    "Battalion": "",
-    "Company_Raw": 55.25,
-    "Fitness_Raw": 0,
-    "Driver_Op_Raw": 0,
-    "Facility_Raw": 0,
-    "HazMat_Raw": 0,
-    "Officer_Raw": 0
   },
   {
     "Last_Name": "Spainhoward",
@@ -2350,20 +2266,6 @@
     "Facility_Raw": 7.5,
     "HazMat_Raw": 2.0,
     "Officer_Raw": 1.0
-  },
-  {
-    "Last_Name": "Tutor",
-    "First_Name": "Nick",
-    "Rank": "",
-    "Shift": "",
-    "Station": "",
-    "Battalion": "",
-    "Company_Raw": 7.0,
-    "Fitness_Raw": 8.5,
-    "Driver_Op_Raw": 0,
-    "Facility_Raw": 0,
-    "HazMat_Raw": 2.0,
-    "Officer_Raw": 0
   },
   {
     "Last_Name": "Updegraff",
