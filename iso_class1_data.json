@@ -2324,20 +2324,6 @@
     "Battalion": "1"
   },
   {
-    "Last_Name": "Webster",
-    "First_Name": "Michael",
-    "Rank": "",
-    "Shift": "",
-    "Station": "",
-    "Battalion": "",
-    "Company_Raw": 3.0,
-    "Fitness_Raw": 7.5,
-    "Driver_Op_Raw": 0,
-    "Facility_Raw": 4.0,
-    "HazMat_Raw": 1.0,
-    "Officer_Raw": 0
-  },
-  {
     "Last_Name": "Wehr",
     "First_Name": "Larry",
     "Rank": "CAPTAIN",
