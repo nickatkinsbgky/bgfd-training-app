@@ -378,10 +378,28 @@ function showPerson(name) {
   if (!name) { el.innerHTML = ''; return; }
   const p = data.find(r => (r.Last_Name + ', ' + r.First_Name) === name);
   if (!p) { el.innerHTML = '<p>Not found</p>'; return; }
-  el.innerHTML = `<h3>${name}</h3><p>Rank: ${p.Rank || ''} | Shift: ${p.Shift || ''} | Station: ${p.Station || ''} | Battalion: ${p.Battalion || ''}</p>` +
-    `<p>Effective Company: <b>${Number(p.Effective_Company_Hours||0).toFixed(1)}</b> (short ${Number(p.Company_Short_to_192||0).toFixed(1)})</p>` +
-    `<p>Facility: ${Number(p.Facility_Raw||0).toFixed(1)} (short ${Number(p.Facility_Short||0).toFixed(1)})</p>` +
-    `<p>Driver Op: ${Number(p.Driver_Op_Raw||0).toFixed(1)} | Officer: ${Number(p.Officer_Raw||0).toFixed(1)} | HazMat: ${Number(p.HazMat_Raw||0).toFixed(1)}</p>`;
+
+  const fmt = v => Number(v || 0).toFixed(1);
+  const rows = [
+    ['Company Training', fmt(p.Company_Raw), '—'],
+    ['Physical Fitness', fmt(p.Fitness_Raw), '—'],
+    ['Driver Operator', fmt(p.Driver_Op_Raw), fmt(p.Driver_Op_Short)],
+    ['Facility Training', fmt(p.Facility_Raw), fmt(p.Facility_Short)],
+    ['HazMat', fmt(p.HazMat_Raw), fmt(p.HazMat_Short)],
+    ['Officer Training', fmt(p.Officer_Raw), fmt(p.Officer_Short)],
+    ['Effective Company Hours', fmt(p.Effective_Company_Hours), fmt(p.Company_Short_to_192)]
+  ];
+
+  const table = `<div class="table-wrap" style="margin-top:12px"><table>
+    <thead><tr><th class="left">Category</th><th>Hours</th><th>Shortfall</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td class="left">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+
+  el.innerHTML = `<h3>${name}</h3>
+    <p>Rank: ${p.Rank || ''} | Shift: ${p.Shift || ''} | Station: ${p.Station || ''} | Battalion: ${p.Battalion || ''}</p>
+    <p>Effective Company: <b>${fmt(p.Effective_Company_Hours)}</b> (short ${fmt(p.Company_Short_to_192)})</p>
+    ${table}
+    <p class="note" style="margin-top:8px">Full breakdown of all tracked hour categories. Shortfall shown where applicable.</p>`;
 }
 
 function destroyCharts() {
