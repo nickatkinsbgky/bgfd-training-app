@@ -146,16 +146,26 @@
 
   <section id="tab-charts" class="card" hidden>
     <h2>Progress Charts</h2>
-    <div class="grid" style="max-width:480px; margin-bottom:12px">
+    <div class="grid" style="max-width:720px; margin-bottom:12px">
       <div>
         <label>View</label>
         <select id="chart-person"><option value="">All Personnel</option></select>
+      </div>
+      <div>
+        <label>Group by</label>
+        <select id="chart-group">
+          <option value="">None</option>
+          <option value="Station">Station</option>
+          <option value="Shift">Shift</option>
+          <option value="Battalion">Battalion</option>
+        </select>
       </div>
     </div>
     <div id="charts-dept">
       <div class="chart-wrap"><canvas id="dept-chart"></canvas></div>
       <div class="chart-wrap"><canvas id="category-completion-chart"></canvas></div>
       <div class="chart-wrap" style="height:380px"><canvas id="category-count-chart"></canvas></div>
+      <div class="chart-wrap" id="group-chart-wrap" style="display:none"><canvas id="group-chart"></canvas></div>
     </div>
     <div id="charts-person" style="display:none">
       <div class="chart-wrap" style="height:380px"><canvas id="person-chart"></canvas></div>
@@ -212,7 +222,7 @@
 <script src="vendor/jspdf.plugin.autotable.min.js"></script>
 <script>
 let data = [];
-let deptChart, personChart, categoryCompletionChart, categoryCountChart;
+let deptChart, personChart, categoryCompletionChart, categoryCountChart, groupChart;
 let editingIndex = -1;
 const LS_KEY = 'iso-class1-data';
 const TOKEN_KEY = 'bgfd-gh-token';
@@ -475,8 +485,8 @@ function showPerson(name) {
 }
 
 function destroyCharts() {
-  [deptChart, categoryCompletionChart, categoryCountChart, personChart].forEach(c => { if (c) c.destroy(); });
-  deptChart = categoryCompletionChart = categoryCountChart = personChart = null;
+  [deptChart, categoryCompletionChart, categoryCountChart, personChart, groupChart].forEach(c => { if (c) c.destroy(); });
+  deptChart = categoryCompletionChart = categoryCountChart = personChart = groupChart = null;
 }
 
 function drawAllCharts() {
@@ -494,6 +504,7 @@ function drawAllCharts() {
     if (personBox) personBox.style.display = 'none';
     drawDeptCharts();
   }
+  drawGroupChart();
   renderTopLists();
 }
 
@@ -567,7 +578,57 @@ function drawDeptCharts() {
   }
 }
 
-function drawPersonChart(name) {
+
+function drawGroupChart() {
+  const groupBy = document.getElementById('chart-group')?.value;
+  const wrap = document.getElementById('group-chart-wrap');
+  const canvas = document.getElementById('group-chart');
+  if (!groupBy || !canvas) {
+    if (wrap) wrap.style.display = 'none';
+    if (groupChart) { groupChart.destroy(); groupChart = null; }
+    return;
+  }
+  if (wrap) wrap.style.display = 'block';
+
+  const groups = {};
+  data.forEach(r => {
+    const key = String(r[groupBy] || '(blank)');
+    if (!groups[key]) groups[key] = { sum: 0, n: 0, met: 0 };
+    const hrs = Number(r.Effective_Company_Hours) || 0;
+    groups[key].sum += hrs;
+    groups[key].n += 1;
+    if (hrs >= 192) groups[key].met += 1;
+  });
+
+  const labels = Object.keys(groups).sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+  const avgs = labels.map(k => groups[k].n ? +(groups[k].sum / groups[k].n).toFixed(1) : 0);
+  const pct = labels.map(k => groups[k].n ? Math.round(100 * groups[k].met / groups[k].n) : 0);
+
+  if (groupChart) groupChart.destroy();
+  groupChart = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Avg Effective Company Hours', data: avgs, backgroundColor: '#d4a017', yAxisID: 'y' },
+        { label: '% at or above 192', data: pct, backgroundColor: '#3fb950', yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: `By ${groupBy} — Average Effective Company Hours & % Meeting 192`, color: '#e6edf3' },
+        legend: { labels: { color: '#e6edf3' } }
+      },
+      scales: {
+        x: { ticks: { color: '#8b949e' } },
+        y: { type: 'linear', position: 'left', beginAtZero: true, ticks: { color: '#8b949e' }, title: { display: true, text: 'Avg Hours', color: '#8b949e' } },
+        y1: { type: 'linear', position: 'right', beginAtZero: true, max: 100, ticks: { color: '#8b949e' }, grid: { drawOnChartArea: false }, title: { display: true, text: '% ≥192', color: '#8b949e' } }
+      }
+    }
+  });
+}
+\nfunction drawPersonChart(name) {
   const p = data.find(r => (r.Last_Name + ', ' + r.First_Name) === name);
   const note = document.getElementById('person-chart-note');
   if (!p) {
@@ -731,6 +792,7 @@ document.querySelectorAll('nav button').forEach(btn => {
     if (target) target.hidden = false;
     if (btn.dataset.tab === 'charts') {
       drawAllCharts();
+  document.getElementById('chart-group')?.addEventListener('change', drawAllCharts);
     }
   };
 });
