@@ -517,6 +517,31 @@
     a.download = "ems-recertification-tracker.json";
     a.click();
   };
+  var quickExport = document.getElementById("quickExportBtn");
+  if (quickExport) quickExport.onclick = function () {
+    var lines = ["Last Name,First Name,Certification Level,Expiration Date"];
+    (db.people || []).forEach(function (p) {
+      var raw = String(p.name || "").trim();
+      var last = "", first = "";
+      if (raw.indexOf(",") !== -1) {
+        var parts = raw.split(",");
+        last = parts[0].trim();
+        first = parts.slice(1).join(",").trim();
+      } else {
+        last = raw;
+      }
+      var level = (p.certificationLevel || "EMT");
+      var exp = (p.expDate || "");
+      // Escape quotes for CSV
+      function csv(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
+      lines.push([csv(last), csv(first), csv(level), csv(exp)].join(","));
+    });
+    var blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ems-personnel-quick-export.csv";
+    a.click();
+  };
   document.getElementById("importBtn").onclick = function () { document.getElementById("importFile").click(); };
   document.getElementById("importFile").onchange = function (ev) {
     var file = ev.target.files[0];
