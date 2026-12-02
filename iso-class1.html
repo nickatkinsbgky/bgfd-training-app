@@ -152,13 +152,12 @@
         <select id="chart-person"><option value="">All Personnel</option></select>
       </div>
       <div>
-        <label>Group by</label>
-        <select id="chart-group">
-          <option value="">None</option>
-          <option value="Station">Station</option>
-          <option value="Shift">Shift</option>
-          <option value="Battalion">Battalion</option>
-        </select>
+        <label>Group by (select one or more)</label>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px">
+          <label style="display:inline-flex; align-items:center; gap:4px; font-weight:normal; color:var(--text)"><input type="checkbox" id="group-station" value="Station"> Station</label>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-weight:normal; color:var(--text)"><input type="checkbox" id="group-shift" value="Shift"> Shift</label>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-weight:normal; color:var(--text)"><input type="checkbox" id="group-battalion" value="Battalion"> Battalion</label>
+        </div>
       </div>
     </div>
     <div id="charts-dept">
@@ -580,10 +579,14 @@ function drawDeptCharts() {
 
 
 function drawGroupChart() {
-  const groupBy = document.getElementById('chart-group')?.value;
+  const fields = [];
+  if (document.getElementById('group-station')?.checked) fields.push('Station');
+  if (document.getElementById('group-shift')?.checked) fields.push('Shift');
+  if (document.getElementById('group-battalion')?.checked) fields.push('Battalion');
+
   const wrap = document.getElementById('group-chart-wrap');
   const canvas = document.getElementById('group-chart');
-  if (!groupBy || !canvas) {
+  if (!fields.length || !canvas) {
     if (wrap) wrap.style.display = 'none';
     if (groupChart) { groupChart.destroy(); groupChart = null; }
     return;
@@ -592,7 +595,7 @@ function drawGroupChart() {
 
   const groups = {};
   data.forEach(r => {
-    const key = String(r[groupBy] || '(blank)');
+    const key = fields.map(f => String(r[f] || '(blank)')).join(' / ');
     if (!groups[key]) groups[key] = { sum: 0, n: 0, met: 0 };
     const hrs = Number(r.Effective_Company_Hours) || 0;
     groups[key].sum += hrs;
@@ -617,17 +620,18 @@ function drawGroupChart() {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: {
-        title: { display: true, text: `By ${groupBy} — Average Effective Company Hours & % Meeting 192`, color: '#e6edf3' },
+        title: { display: true, text: `By ${fields.join(' + ')} — Average Effective Company Hours & % Meeting 192`, color: '#e6edf3' },
         legend: { labels: { color: '#e6edf3' } }
       },
       scales: {
-        x: { ticks: { color: '#8b949e' } },
+        x: { ticks: { color: '#8b949e', maxRotation: 45, minRotation: 0 } },
         y: { type: 'linear', position: 'left', beginAtZero: true, ticks: { color: '#8b949e' }, title: { display: true, text: 'Avg Hours', color: '#8b949e' } },
         y1: { type: 'linear', position: 'right', beginAtZero: true, max: 100, ticks: { color: '#8b949e' }, grid: { drawOnChartArea: false }, title: { display: true, text: '% ≥192', color: '#8b949e' } }
       }
     }
   });
 }
+
 function drawPersonChart(name) {
   const p = data.find(r => (r.Last_Name + ', ' + r.First_Name) === name);
   const note = document.getElementById('person-chart-note');
@@ -792,7 +796,9 @@ document.querySelectorAll('nav button').forEach(btn => {
     if (target) target.hidden = false;
     if (btn.dataset.tab === 'charts') {
       drawAllCharts();
-  document.getElementById('chart-group')?.addEventListener('change', drawAllCharts);
+  ['group-station','group-shift','group-battalion'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', drawAllCharts);
+  });
     }
   };
 });
