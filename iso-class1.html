@@ -380,26 +380,98 @@ function showPerson(name) {
   if (!p) { el.innerHTML = '<p>Not found</p>'; return; }
 
   const fmt = v => Number(v || 0).toFixed(1);
+  const eng = isEngineerRank(p.Rank);
+  const off = isOfficerRank(p.Rank);
+
+  // Required hours (rank-dependent where applicable)
+  const req = {
+    Company: 192,          // effective company target
+    Fitness: 48,           // max that rolls to company
+    Facility: 18,
+    Driver_Op: eng ? 12 : 0,
+    Officer: off ? 12 : 0,
+    HazMat: 6
+  };
+
   const rows = [
-    ['Company Training', fmt(p.Company_Raw), '—'],
-    ['Physical Fitness', fmt(p.Fitness_Raw), '—'],
-    ['Driver Operator', fmt(p.Driver_Op_Raw), fmt(p.Driver_Op_Short)],
-    ['Facility Training', fmt(p.Facility_Raw), fmt(p.Facility_Short)],
-    ['HazMat', fmt(p.HazMat_Raw), fmt(p.HazMat_Short)],
-    ['Officer Training', fmt(p.Officer_Raw), fmt(p.Officer_Short)],
-    ['Effective Company Hours', fmt(p.Effective_Company_Hours), fmt(p.Company_Short_to_192)]
+    {
+      label: 'Company Training',
+      raw: fmt(p.Company_Raw),
+      required: '—',
+      rolled: '—',
+      short: '—'
+    },
+    {
+      label: 'Physical Fitness',
+      raw: fmt(p.Fitness_Raw),
+      required: fmt(req.Fitness) + ' max',
+      rolled: fmt(p.Fitness_to_Company),
+      short: '—'
+    },
+    {
+      label: 'Driver Operator',
+      raw: fmt(p.Driver_Op_Raw),
+      required: eng ? fmt(req.Driver_Op) : 'N/A (rank)',
+      rolled: fmt(p.Driver_Op_to_Company),
+      short: eng ? fmt(p.Driver_Op_Short) : '—'
+    },
+    {
+      label: 'Facility Training',
+      raw: fmt(p.Facility_Raw),
+      required: fmt(req.Facility),
+      rolled: fmt(p.Facility_to_Company),
+      short: fmt(p.Facility_Short)
+    },
+    {
+      label: 'HazMat',
+      raw: fmt(p.HazMat_Raw),
+      required: fmt(req.HazMat),
+      rolled: '— (stays)',
+      short: fmt(p.HazMat_Short)
+    },
+    {
+      label: 'Officer Training',
+      raw: fmt(p.Officer_Raw),
+      required: off ? fmt(req.Officer) : 'N/A (rank)',
+      rolled: fmt(p.Officer_to_Company),
+      short: off ? fmt(p.Officer_Short) : '—'
+    },
+    {
+      label: 'Effective Company Hours',
+      raw: fmt(p.Effective_Company_Hours),
+      required: fmt(req.Company),
+      rolled: fmt(p.Total_Overage_Added_to_Company) + ' added',
+      short: fmt(p.Company_Short_to_192)
+    }
   ];
 
   const table = `<div class="table-wrap" style="margin-top:12px"><table>
-    <thead><tr><th class="left">Category</th><th>Hours</th><th>Shortfall</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td class="left">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>
+    <thead><tr>
+      <th class="left">Category</th>
+      <th>Raw Hours</th>
+      <th>Required</th>
+      <th>Rolled to Company</th>
+      <th>Shortfall</th>
+    </tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td class="left">${r.label}</td>
+      <td>${r.raw}</td>
+      <td>${r.required}</td>
+      <td>${r.rolled}</td>
+      <td>${r.short}</td>
+    </tr>`).join('')}</tbody>
   </table></div>`;
+
+  const rankNote = eng ? 'Engineer/Training Instructor rank → Driver Operator required 12 hrs' :
+                   off ? 'Officer rank → Officer Training required 12 hrs' :
+                   'Rank does not require Driver Operator or Officer Training minimums';
 
   el.innerHTML = `<h3>${name}</h3>
     <p>Rank: ${p.Rank || ''} | Shift: ${p.Shift || ''} | Station: ${p.Station || ''} | Battalion: ${p.Battalion || ''}</p>
-    <p>Effective Company: <b>${fmt(p.Effective_Company_Hours)}</b> (short ${fmt(p.Company_Short_to_192)})</p>
+    <p class="note">${rankNote}</p>
+    <p>Effective Company: <b>${fmt(p.Effective_Company_Hours)}</b> of ${req.Company} (short ${fmt(p.Company_Short_to_192)})</p>
     ${table}
-    <p class="note" style="margin-top:8px">Full breakdown of all tracked hour categories. Shortfall shown where applicable.</p>`;
+    <p class="note" style="margin-top:8px">Required hours and rollover to Company Training follow ISO Class 1 rules and the selected rank. Fitness max 48 rolls to Company; Facility over 18 rolls; Driver Op / Officer overages roll only when required by rank; HazMat overage stays in HazMat.</p>`;
 }
 
 function destroyCharts() {
