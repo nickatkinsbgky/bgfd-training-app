@@ -628,7 +628,7 @@ function drawGroupChart() {
     }
   });
 }
-\nfunction drawPersonChart(name) {
+function drawPersonChart(name) {
   const p = data.find(r => (r.Last_Name + ', ' + r.First_Name) === name);
   const note = document.getElementById('person-chart-note');
   if (!p) {
