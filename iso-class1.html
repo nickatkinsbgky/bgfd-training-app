@@ -146,10 +146,35 @@
 
   <section id="tab-charts" class="card" hidden>
     <h2>Progress Charts</h2>
-    <div class="grid" style="max-width:720px; margin-bottom:12px">
+    <div class="grid" style="max-width:960px; margin-bottom:12px">
       <div>
         <label>View</label>
         <select id="chart-person"><option value="">All Personnel</option></select>
+      </div>
+      <div>
+        <label>Station</label>
+        <select id="chart-station">
+          <option value="">All Stations</option>
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+          <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+        </select>
+      </div>
+      <div>
+        <label>Shift</label>
+        <select id="chart-shift">
+          <option value="">All Shifts</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+        </select>
+      </div>
+      <div>
+        <label>Battalion</label>
+        <select id="chart-battalion">
+          <option value="">All Battalions</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+        </select>
       </div>
       <div>
         <label>Group by (select one or more)</label>
@@ -374,12 +399,9 @@ function populatePersonSelects() {
   });
   const ranks = [...new Set(data.map(r => r.Rank).filter(Boolean))].sort();
   document.getElementById('rankFilter').innerHTML = '<option value="">All Ranks</option>' + ranks.map(r => `<option value="${r}">${r}</option>`).join('');
-  const shifts = [...new Set(data.map(r => r.Shift).filter(Boolean))].sort();
-  document.getElementById('shiftFilter').innerHTML = '<option value="">All Shifts</option>' + shifts.map(s => `<option value="${s}">${s}</option>`).join('');
-  const stations = [...new Set(data.map(r => r.Station).filter(Boolean))].sort();
-  document.getElementById('stationFilter').innerHTML = '<option value="">All Stations</option>' + stations.map(s => `<option value="${s}">${s}</option>`).join('');
-  const bats = [...new Set(data.map(r => r.Battalion).filter(Boolean))].sort();
-  document.getElementById('battalionFilter').innerHTML = '<option value="">All Battalions</option>' + bats.map(b => `<option value="${b}">${b}</option>`).join('');
+  document.getElementById('shiftFilter').innerHTML = '<option value="">All Shifts</option><option value="A">A</option><option value="B">B</option><option value="C">C</option>';
+  document.getElementById('stationFilter').innerHTML = '<option value="">All Stations</option>' + [1,2,3,4,5,6,7,8].map(s => `<option value="${s}">${s}</option>`).join('');
+  document.getElementById('battalionFilter').innerHTML = '<option value="">All Battalions</option><option value="1">1</option><option value="2">2</option>';
 }
 
 function showPerson(name) {
@@ -488,6 +510,19 @@ function destroyCharts() {
   deptChart = categoryCompletionChart = categoryCountChart = personChart = groupChart = null;
 }
 
+
+function getChartFiltered() {
+  const station = document.getElementById('chart-station')?.value || '';
+  const shift = document.getElementById('chart-shift')?.value || '';
+  const battalion = document.getElementById('chart-battalion')?.value || '';
+  return data.filter(r => {
+    if (station && String(r.Station) !== station) return false;
+    if (shift && String(r.Shift) !== shift) return false;
+    if (battalion && String(r.Battalion) !== battalion) return false;
+    return true;
+  });
+}
+
 function drawAllCharts() {
   destroyCharts();
   const sel = document.getElementById('chart-person');
@@ -508,12 +543,13 @@ function drawAllCharts() {
 }
 
 function drawDeptCharts() {
-  if (!data.length) return;
+  const rows = getChartFiltered();
+  if (!rows.length) return;
 
   const buckets = [0, 50, 100, 150, 192, 250, 9999];
   const bucketLabels = ['0–49', '50–99', '100–149', '150–191', '192–249', '250+'];
   const bucketCounts = bucketLabels.map(() => 0);
-  data.forEach(r => {
+  rows.forEach(r => {
     const v = Number(r.Effective_Company_Hours) || 0;
     for (let i = 0; i < buckets.length - 1; i++) {
       if (v >= buckets[i] && v < buckets[i + 1]) { bucketCounts[i]++; break; }
@@ -542,7 +578,7 @@ function drawDeptCharts() {
     { label: 'Officer (req.)', met: r => !isOfficerRank(r.Rank) || Number(r.Officer_Raw) >= 12 },
     { label: 'HazMat ≥6', met: r => Number(r.HazMat_Raw) >= 6 }
   ];
-  const rates = cats.map(c => Math.round(100 * data.filter(c.met).length / data.length));
+  const rates = cats.map(c => Math.round(100 * rows.filter(c.met).length / (rows.length || 1)));
   const ctx2 = document.getElementById('category-completion-chart');
   if (ctx2) {
     categoryCompletionChart = new Chart(ctx2, {
@@ -559,7 +595,7 @@ function drawDeptCharts() {
     });
   }
 
-  const counts = cats.map(c => data.filter(c.met).length);
+  const counts = cats.map(c => rows.filter(c.met).length);
   const ctx3 = document.getElementById('category-count-chart');
   if (ctx3) {
     categoryCountChart = new Chart(ctx3, {
@@ -594,7 +630,8 @@ function drawGroupChart() {
   if (wrap) wrap.style.display = 'block';
 
   const groups = {};
-  data.forEach(r => {
+  const rows = getChartFiltered();
+  rows.forEach(r => {
     const key = fields.map(f => String(r[f] || '(blank)')).join(' / ');
     if (!groups[key]) groups[key] = { sum: 0, n: 0, met: 0 };
     const hrs = Number(r.Effective_Company_Hours) || 0;
@@ -796,7 +833,7 @@ document.querySelectorAll('nav button').forEach(btn => {
     if (target) target.hidden = false;
     if (btn.dataset.tab === 'charts') {
       drawAllCharts();
-  ['group-station','group-shift','group-battalion'].forEach(id => {
+  ['group-station','group-shift','group-battalion','chart-station','chart-shift','chart-battalion'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', drawAllCharts);
   });
     }
