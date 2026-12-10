@@ -28,11 +28,11 @@
       }
     }
     if (!document.getElementById("newPeds")) {
-      var course = document.getElementById("newCourse");
-      if (course && course.parentNode) {
+      var hours = document.getElementById("newHours");
+      if (hours && hours.parentNode) {
         var wrap = document.createElement("div");
         wrap.innerHTML = "<label><input id='newPeds' type='checkbox' /> Pediatric content</label>";
-        course.parentNode.parentNode.appendChild(wrap);
+        hours.parentNode.parentNode.appendChild(wrap);
       }
     }
   }
@@ -95,7 +95,7 @@
     if (!record) return false;
     if (record.pediatric) return true;
     if (record.category === "PAHT") return true;
-    return /pediatr|peds|\bchild\b|infant/i.test(String(record.course || "") + " " + String(record.standard || ""));
+    return /pediatr|peds|\bchild\b|infant/i.test(String(record.standard || ""));
   }
 
   // Canonical key for deduplication.
@@ -106,16 +106,8 @@
     var date = String(r.date || "");
     var cat = String(r.category || "").trim().toLowerCase();
     var hrs = String(Math.round((Number(r.hours) || 0) * 100) / 100);
-    var course = String(r.course || "").trim().toLowerCase();
     var standard = String(r.standard || "").trim().toLowerCase();
-    // Prefer course name as the distinguisher so multiple different classes on the same day count.
-    // Fall back to sorted course+standard only when course is empty (preserves swap handling).
-    var sig;
-    if (course) {
-      sig = course + "|" + standard;
-    } else {
-      sig = [course, standard].filter(Boolean).sort().join("~");
-    }
+    var sig = standard;
     return name + "|" + date + "|" + cat + "|" + hrs + "|" + sig;
   }
   function isDuplicate(rec, list) {
@@ -150,7 +142,7 @@
     if (medic) medic.innerHTML = reqRows("Paramedic");
     if (personBody && selected) personBody.innerHTML = reqRows(certLevel(selected));
     var note = document.getElementById("emrReqNote");
-    if (note) note.textContent = "EMR, AEMT, and Paramedic hours apply when that certification level is selected. EMT keeps the existing category hours. Roster cells show earned / required. AEMT needs 2.5 pediatric hours and Paramedic needs 3 pediatric hours inside the total. PAHT and classes marked pediatric, or with pediatric in the course name, count.";
+    if (note) note.textContent = "EMR, AEMT, and Paramedic hours apply when that certification level is selected. EMT keeps the existing category hours. Roster cells show earned / required. AEMT needs 2.5 pediatric hours and Paramedic needs 3 pediatric hours inside the total. PAHT and classes marked pediatric, or marked pediatric, count.";
     var title = document.getElementById("personReqTitle");
     var personNote = document.getElementById("personReqNote");
     if (title && selected) title.textContent = "Kentucky " + certLevel(selected) + " recertification requirements";
@@ -206,9 +198,8 @@
       // Course Names column (N / index 13) is the course title.
       var standard = row[10] ? String(row[10]).trim() : "";
       if (!standard) standard = category;
-      var course = row[13] ? String(row[13]).trim() : "";
       // Deduplicate exact matches only; keep separate trainings on the same day.
-      var rec = { name: name, date: date, category: category, standard: standard, hours: hours, course: course };
+      var rec = { name: name, date: date, category: category, standard: standard, hours: hours };
       var key = canonKey(rec);
       if (seen[key]) return;
       seen[key] = true;
@@ -408,7 +399,7 @@
     var mine = db.records.filter(function (r) { return r.name === selected.name; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     document.getElementById("classBody").innerHTML = mine.map(function (r, i) {
       var inCycle = s.win && r.date >= s.win.start && r.date <= s.win.end ? "" : " class='muted'";
-      return "<tr" + inCycle + "><td>" + esc(r.date) + "</td><td>" + esc(r.category) + "</td><td>" + esc(r.standard || r.category) + "</td><td>" + r.hours + "</td><td>" + esc(r.course || "") + "</td><td><button class='tiny edit-class' data-i='" + i + "' type='button'>Edit</button> <button class='tiny del' data-i='" + i + "' type='button'>Remove</button></td></tr>";
+      return "<tr" + inCycle + "><td>" + esc(r.date) + "</td><td>" + esc(r.category) + "</td><td>" + esc(r.standard || r.category) + "</td><td>" + r.hours + "</td><td><button class='tiny edit-class' data-i='" + i + "' type='button'>Edit</button> <button class='tiny del' data-i='" + i + "' type='button'>Remove</button></td></tr>";
     }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("#classBody button.del"), function (btn) {
       btn.onclick = function (ev) {
@@ -428,14 +419,13 @@
         if (newDate === null) return;
         var newHours = prompt("Hours", target.hours);
         if (newHours === null) return;
-        var newCourse = prompt("Course name", target.course || "");
-        if (newCourse === null) return;
+
         var cats = catsFor(selected).map(function(c){return c.key;}).join(", ");
         var newCat = prompt("Category (" + cats + ")", target.category);
         if (newCat === null) return;
         target.date = newDate;
         target.hours = Number(newHours) || 0;
-        target.course = newCourse;
+
         target.category = newCat;
         target.standard = "KBEMS | " + newCat + " | " + newCat;
         save();
@@ -498,8 +488,8 @@
     var hours = Number(document.getElementById("newHours").value);
     if (!date || !hours) { alert("Date and hours are required."); return; }
     var cat = document.getElementById("newCat").value; var pedsBox = document.getElementById("newPeds");
-    var newRec = { name: selected.name, date: date, category: cat, standard: "KBEMS | " + cat + " | " + cat, hours: hours, course: document.getElementById("newCourse").value.trim(), pediatric: !!(pedsBox && pedsBox.checked) };
-    if (isDuplicate(newRec)) { alert("An identical class (same course/topic and hours) is already on file for this person on that date."); return; }
+    var newRec = { name: selected.name, date: date, category: cat, standard: "KBEMS | " + cat + " | " + cat, hours: hours, pediatric: !!(pedsBox && pedsBox.checked) };
+    if (isDuplicate(newRec)) { alert("An identical class (same category and hours) is already on file for this person on that date."); return; }
     db.records.push(newRec); if (pedsBox) pedsBox.checked = false;
     save(); render(); openPerson(selected.name);
   };
@@ -547,11 +537,71 @@
     var file = ev.target.files[0];
     if (!file) return;
     var reader = new FileReader();
+    var isCsv = file.name.toLowerCase().endsWith(".csv");
     reader.onload = function () {
-      db = JSON.parse(reader.result);
-      save(); render();
+      if (isCsv) {
+        var text = reader.result;
+        var lines = text.split(/\r?\n/).filter(function(l){return l.trim();});
+        if (lines.length < 2) { alert("CSV empty"); return; }
+        var headers = lines[0].split(",").map(function(h){return h.trim().replace(/^"|"$/g,"");});
+        var dateIdx = headers.indexOf("Actual Start Date");
+        var nameIdx = headers.indexOf("Attendee Name");
+        var hoursIdx = headers.indexOf("Training Completed Hours");
+        var catIdx = headers.indexOf("Training Category");
+        if (dateIdx < 0 || nameIdx < 0 || hoursIdx < 0 || catIdx < 0) { alert("CSV missing required columns"); return; }
+        var catMap = {
+          "p0008 - airway": "Airway",
+          "p0023 - cardiovascular": "Cardiovascular",
+          "p0014  - operations": "Operations",
+          "p0014 - operations": "Operations",
+          "p0010 - medical emergencies": "Medical",
+          "p0020-pediatric abusive head trauma": "PAHT",
+          "p0011 - trauma emergencies": "Trauma",
+          "p0001-cpr/aed health care provider/professional": "Cardiovascular",
+          "p0019 - sexual assault training": "SVAT"
+        };
+        var newRecords = [];
+        var newPeople = {};
+        for (var i = 1; i < lines.length; i++) {
+          var cols = lines[i].split(",").map(function(c){return c.trim().replace(/^"|"$/g,"");});
+          if (cols.length < 4) continue;
+          var name = cols[nameIdx];
+          if (!name) continue;
+          var last = name.split(",")[0].trim().toLowerCase();
+          if (["carlson","thomas","tutor","watt"].indexOf(last) >= 0) continue;
+          if (name.toLowerCase() === "parsley, william") name = "Parsley, Dane";
+          var date = cols[dateIdx].slice(0,10);
+          var hoursStr = cols[hoursIdx];
+          if (!hoursStr) continue;
+          var hours = Math.round(parseFloat(hoursStr) * 100) / 100;
+          if (isNaN(hours) || hours <= 0) continue;
+          var catRaw = cols[catIdx].toLowerCase();
+          var category = catMap[catRaw];
+          if (!category) continue;
+          var rec = { name: name, date: date, category: category, standard: category, hours: hours };
+          newRecords.push(rec);
+          if (!newPeople[name]) newPeople[name] = { name: name, kemsisId: "", expDate: "", certificationLevel: "EMT" };
+        }
+        // Merge people
+        Object.keys(newPeople).forEach(function(n) {
+          if (!db.people.some(function(p){return p.name === n;})) db.people.push(newPeople[n]);
+        });
+        // Overwrite records
+        db.records = newRecords;
+        save();
+        render();
+        alert("Imported " + newRecords.length + " records from CSV");
+      } else {
+        // Fallback for old JSON or Excel (simplified)
+        try {
+          db = JSON.parse(reader.result);
+          save(); render();
+        } catch (e) {
+          alert("Unsupported file or parse error. Please use the simplified CSV.");
+        }
+      }
     };
-    reader.readAsText(file);
+    if (isCsv) reader.readAsText(file); else reader.readAsArrayBuffer(file); // but for now text for simplicity
   };
   document.getElementById("resetBtn").onclick = function () {
     if (!confirm("Reload personnel and classes from KBEMS_EMT_Recert_Tracker.xlsx?")) return;
@@ -615,7 +665,7 @@
       var req = CATS.filter(function (c) { return c.key === r.category; })[0];
       var earned = req && s.hours ? s.hours[req.key] : 0;
       var cls = req ? tone(earned, req.need) : "";
-      return "<tr class='" + cls + "' data-idx='" + db.records.indexOf(r) + "'><td>" + esc(r.date) + "</td><td class='cat'>" + esc(r.category) + "</td><td>" + esc(r.standard || r.category) + "</td><td>" + r.hours + "</td><td>" + esc(r.course || "") + "</td><td class='actions'><button class='tiny edit-class' type='button'>Edit</button><button class='tiny del del-class' type='button'>Delete</button></td></tr>";
+      return "<tr class='" + cls + "' data-idx='" + db.records.indexOf(r) + "'><td>" + esc(r.date) + "</td><td class='cat'>" + esc(r.category) + "</td><td>" + esc(r.standard || r.category) + "</td><td>" + r.hours + "</td><td class='actions'><button class='tiny edit-class' type='button'>Edit</button><button class='tiny del del-class' type='button'>Delete</button></td></tr>";
     }).join("") : "<tr><td colspan='5'>No classes in this cycle.</td></tr>";
   }
   function openFromLanding() {
@@ -1108,9 +1158,8 @@
     if (!cat) return;
     var hours = prompt("Hours:", "1");
     if (!hours) return;
-    var course = prompt("Course name:", "");
-    var newRec = { name: selected.name, date: date, category: cat, hours: Number(hours)||0, course: course||"" };
-    if (isDuplicate(newRec)) { alert("An identical class (same course/topic and hours) is already on file for this person on that date."); return; }
+    var newRec = { name: selected.name, date: date, category: cat, hours: Number(hours)||0 };
+    if (isDuplicate(newRec)) { alert("An identical class (same category and hours) is already on file for this person on that date."); return; }
     db.records.push(newRec);
     save();
     showSummary(selected.name);
@@ -1124,9 +1173,8 @@
     if (cat === null) return;
     var hours = prompt("Hours:", r.hours);
     if (hours === null) return;
-    var course = prompt("Course name:", r.course||"");
-    if (course === null) return;
-    r.date = date; r.category = cat; r.hours = Number(hours)||0; r.course = course;
+    
+    r.date = date; r.category = cat; r.hours = Number(hours)||0; 
     save();
     showSummary(selected.name);
   }
