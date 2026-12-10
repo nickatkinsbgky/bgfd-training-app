@@ -1,1 +1,30 @@
-PLACEHOLDER_FULL_HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EMS Recertification Tracker</title>
+<link rel="icon" href="https://www.joinbgky.org/wp-content/uploads/2022/01/logo-bg-fire.png?v=20261119-restore" />
+<style>
+  body { background:#0d1117; color:#e6edf3; font:13px/1.35 "Segoe UI", system-ui, sans-serif; margin:0; }
+  header { padding:16px 20px; background:linear-gradient(90deg,#3b0a0a,#161b22 55%); border-bottom:3px solid #d4a017; }
+  h1 { margin:0; }
+  .landing { padding:20px; }
+  #roster { width:100%; border-collapse:collapse; }
+  th, td { padding:6px; border-bottom:1px solid #30363d; }
+</style>
+</head>
+<body>
+<header>
+  <h1>EMS Recertification Tracker</h1>
+  <p>Bowling Green Fire Department · Kentucky EMS Cycle</p>
+</header>
+<div id="landing" class="landing">
+  <h2>Personnel</h2>
+  <div id="stats"></div>
+  <table id="roster"><thead><tr><th>Name</th><th>Status</th></tr></thead><tbody></tbody></table>
+</div>
+<script src="ems-recert-data.js?v=20261210-better"></script>
+<script src="ems-recert.js?v=20261210-better"></script>
+</body>
+</html>
