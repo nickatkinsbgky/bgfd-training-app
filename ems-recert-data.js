@@ -1,1 +1,1 @@
-PLACEHOLDER
+window.EMS_RECERT_SEED = {"people": [{"name": "Abell, Jeremy", "kemsisId": "1118034", "expDate": "2026-12-31", "certificationLevel": "EMT"}, {"name": "Atkins, Nick", "kemsisId": "1123453", "expDate": "2027-12-31", "certificationLevel": "EMT"}], "records": [{"name": "Abell, Jeremy", "date": "2025-05-06", "category": "Airway", "hours": 0.5, "standard": "Airway"}, {"name": "Atkins, Nick", "date": "2026-11-09", "category": "Airway", "hours": 3.0, "standard": "Airway"}]};
