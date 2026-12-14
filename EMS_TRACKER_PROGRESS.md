@@ -1,6 +1,6 @@
 # EMS Recertification Tracker — Progress Snapshot
 
-Saved: 2026-11-05
+Saved: 2026-12-14
 
 Repo: `nickatkinsbgky/bgfd-training-app`  
 Live page: https://nickatkinsbgky.github.io/bgfd-training-app/ems-recert.html
@@ -37,9 +37,17 @@ Save · Upload to site · Load site data · token · Save token · View full ros
 - If buttons or data stop working, check the browser console for a null `.onclick` on a missing element and guard it.
 - Cache-buster on `ems-recert.js` must be bumped in the HTML after JS changes so GitHub Pages serves the new file.
 
-## Data import notes (2026-11-19)
+## Data import notes
 
 - Never copy middle names into the tracker. Use "Last, First" only.
-- Former employees kept off the roster: Carlson, Thomas, Tutor, Watt.
+- Former employees kept off the roster: Carlson, Thomas, Tutor, Watt. (Carlson, Evron rows in the 2025 YTD import were skipped.)
 - Parsley, William records were migrated to Parsley, Dane (same person).
 - Stine, Cameron manual entries were preserved.
+
+## 2026-12-14 YTD hours replacement
+
+- Replaced all training class records with the 2025 YTD EMS hours report.
+- Personnel list (name, KEMSIS ID, certification level, expiration date) left unchanged.
+- Each CSV row is a separate class record (date = Actual Start Date, hours = Training Completed Hours).
+- Category mapping: Airway, Cardiovascular, Medical, Operations, Trauma, PAHT, SVAT. CPR/AED hours mapped to Cardiovascular (same as the tracker).
+- Rows with blank or zero hours skipped. 2,960 classes loaded. 11 roster people have no classes in this report.
