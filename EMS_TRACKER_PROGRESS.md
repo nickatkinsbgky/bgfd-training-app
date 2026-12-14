@@ -40,14 +40,32 @@ Save · Upload to site · Load site data · token · Save token · View full ros
 ## Data import notes
 
 - Never copy middle names into the tracker. Use "Last, First" only.
-- Former employees kept off the roster: Carlson, Thomas, Tutor, Watt. (Carlson, Evron rows in the 2025 YTD import were skipped.)
+- Former employees kept off the roster by last name on CSV import: Carlson, Thomas, Tutor, Watt.
 - Parsley, William records were migrated to Parsley, Dane (same person).
 - Stine, Cameron manual entries were preserved.
+
+## Permanently removed (never re-add)
+
+These people were removed from the roster on 2026-12-14 and must never be brought back in (seed, local storage, or CSV import):
+
+- Alexander, Mike
+- Atkins, Ronnie
+- Ballance, John
+- Chambers, Brian
+- Cornwell, Michael
+- Fulton, Bryan
+- Harlan, Brian
+- Highbaugh, Daniel
+- Pardue, Shannon
+- Sanborn, Bob
+- Webster, Michael
+
+They are filtered in `ems-recert.js` via `EXCLUDE_NAMES` on seed load, local data load, and CSV import.
 
 ## 2026-12-14 YTD hours replacement
 
 - Replaced all training class records with the 2025 YTD EMS hours report.
-- Personnel list (name, KEMSIS ID, certification level, expiration date) left unchanged.
+- Personnel list (name, KEMSIS ID, certification level, expiration date) left unchanged except for the permanent removals above.
 - Each CSV row is a separate class record (date = Actual Start Date, hours = Training Completed Hours).
 - Category mapping: Airway, Cardiovascular, Medical, Operations, Trauma, PAHT, SVAT. CPR/AED hours mapped to Cardiovascular (same as the tracker).
-- Rows with blank or zero hours skipped. 2,960 classes loaded. 11 roster people have no classes in this report.
+- Rows with blank or zero hours skipped. 2,960 classes loaded. 176 people remain on the roster.
