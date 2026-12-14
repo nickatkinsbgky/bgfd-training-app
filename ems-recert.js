@@ -39,6 +39,23 @@
   ensureTables();
 
   var CERT_LEVELS = ["EMR", "EMT", "AEMT", "Paramedic"];
+  var EXCLUDE_NAMES = {
+    "alexander, mike": true,
+    "atkins, ronnie": true,
+    "ballance, john": true,
+    "chambers, brian": true,
+    "cornwell, michael": true,
+    "fulton, bryan": true,
+    "harlan, brian": true,
+    "highbaugh, daniel": true,
+    "pardue, shannon": true,
+    "sanborn, bob": true,
+    "webster, michael": true
+  };
+  function isExcluded(name) {
+    return EXCLUDE_NAMES[String(name || "").trim().toLowerCase()] === true;
+  }
+
   var CATS = [
     { key: "Airway", need: 4 },
     { key: "Cardiovascular", need: 5 },
@@ -569,6 +586,7 @@
           if (!name) continue;
           var last = name.split(",")[0].trim().toLowerCase();
           if (["carlson","thomas","tutor","watt"].indexOf(last) >= 0) continue;
+          if (isExcluded(name)) continue;
           if (name.toLowerCase() === "parsley, william") name = "Parsley, Dane";
           var date = cols[dateIdx].slice(0,10);
           var hoursStr = cols[hoursIdx];
@@ -1037,10 +1055,15 @@
   var seed = window.EMS_RECERT_SEED || { people: [], records: [] };
   if (seed.people) {
     seed.people = seed.people.filter(function (p) {
-      return p && p.name && String(p.name).charAt(0) !== "=";
+      return p && p.name && String(p.name).charAt(0) !== "=" && !isExcluded(p.name);
     });
   }
+  if (seed.records) {
+    seed.records = seed.records.filter(function (r) { return r && !isExcluded(r.name); });
+  }
   if (saved && saved.people && saved.people.length) {
+    saved.people = (saved.people || []).filter(function (p) { return p && !isExcluded(p.name); });
+    saved.records = (saved.records || []).filter(function (r) { return r && !isExcluded(r.name); });
     db = saved;
     if (source) source.textContent = "Showing saved edits from this browser. Reload seed uses the uploaded workbook.";
   } else {
