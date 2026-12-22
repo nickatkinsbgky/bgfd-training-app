@@ -1,6 +1,7 @@
 (function () {
   var params = new URLSearchParams(location.search);
-  var isView = params.has('view') || params.has('share') || params.has('standalone');
+  var isView = params.has('view') || params.has('share');
+  // standalone=1 only hides home nav; it must NOT lock editing (Load/Save/Upload)
   var path = (location.pathname || '').toLowerCase();
   var isIso = path.indexOf('iso-class1') >= 0;
   var isFitness = path.indexOf('fitness') >= 0;
